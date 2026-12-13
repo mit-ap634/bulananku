@@ -244,20 +244,20 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
       const updated = prev.map((i) =>
         i.id === editingItem.id
           ? {
-              ...i,
-              title: form.title.trim(),
-              type: form.type,
-              deductionType: form.deductionType,
-              percentageValue:
-                form.deductionType === "PERCENTAGE" ? val : null,
-              amount: form.deductionType === "PERCENTAGE" ? i.amount : val,
-              targetIncomeId:
-                form.type === "DEDUCTION"
-                  ? form.targetIncomeId === "ALL" || !form.targetIncomeId
-                    ? null
-                    : form.targetIncomeId
-                  : null,
-            }
+            ...i,
+            title: form.title.trim(),
+            type: form.type,
+            deductionType: form.deductionType,
+            percentageValue:
+              form.deductionType === "PERCENTAGE" ? val : null,
+            amount: form.deductionType === "PERCENTAGE" ? i.amount : val,
+            targetIncomeId:
+              form.type === "DEDUCTION"
+                ? form.targetIncomeId === "ALL" || !form.targetIncomeId
+                  ? null
+                  : form.targetIncomeId
+                : null,
+          }
           : i,
       );
       return recalculateDraftDeductions(updated);
@@ -412,7 +412,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
         <p className="text-[11px] text-muted-foreground">
           {isEditingSection
             ? "Mode edit aktif. Tambah, ubah, atau hapus item di bawah lalu simpan."
-            : "Dari mana uang masuk — dan apa yang langsung dipotong."}
+            : isEn ? "Where money comes in — and what is deducted upfront." : "Dari mana uang masuk — dan apa yang langsung dipotong."}
         </p>
       </CardHeader>
       <CardContent className="space-y-4">

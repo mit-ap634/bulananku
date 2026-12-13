@@ -203,15 +203,15 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
       prev.map((a) =>
         a.id === editingItem.id
           ? {
-              ...a,
-              title: form.title.trim(),
-              group: form.group,
-              allocationType: form.allocationType,
-              percentageValue:
-                form.allocationType === "PERCENTAGE" ? val : null,
-              allocatedAmount:
-                form.allocationType === "FIXED" ? val : a.allocatedAmount,
-            }
+            ...a,
+            title: form.title.trim(),
+            group: form.group,
+            allocationType: form.allocationType,
+            percentageValue:
+              form.allocationType === "PERCENTAGE" ? val : null,
+            allocatedAmount:
+              form.allocationType === "FIXED" ? val : a.allocatedAmount,
+          }
           : a,
       ),
     );
@@ -368,18 +368,18 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
         </div>
         <p className="text-[11px] text-muted-foreground">
           {isEditingSection
-            ? "Mode edit aktif. Tambah, ubah, atau hapus alokasi lalu simpan."
-            : "Bagi uang bulanan ke tabungan dan pengeluaran."}
+            ? isEn ? "Active edit mode, add, edit, or delete allocation then save" : "Mode edit aktif. Tambah, ubah, atau hapus alokasi lalu simpan."
+            : isEn ? "Split monthly funds into savings and expenses." : "Bagi uang bulanan ke tabungan dan pengeluaran."}
         </p>
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="TABUNGAN">
           <TabsList className="mb-4">
             <TabsTrigger value="TABUNGAN">
-              <PiggyBank className="size-4" /> Tabungan
+              <PiggyBank className="size-4" /> {isEn ? "Savings" : "Tabungan"}
             </TabsTrigger>
             <TabsTrigger value="PENGELUARAN">
-              <ReceiptText className="size-4" /> Pengeluaran
+              <ReceiptText className="size-4" /> {isEn ? "Expenses" : "Pengeluaran"}
             </TabsTrigger>
           </TabsList>
           {(["TABUNGAN", "PENGELUARAN"] as const).map((group) => {
@@ -388,8 +388,8 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
               <TabsContent key={group} value={group}>
                 <p className="mb-3 text-[11px] text-muted-foreground">
                   {group === "TABUNGAN"
-                    ? "Disisihkan sebelum dihabiskan."
-                    : "Kebutuhan bulan ini, setelah tabungan diamankan."}
+                    ? isEn ? "Set aside before spending." : "Disisihkan sebelum dihabiskan."
+                    : isEn ? "Needs for this month, after savings are secured." : "Kebutuhan bulan ini, setelah tabungan diamankan."}
                 </p>
                 <Table>
                   <TableHeader>
@@ -448,8 +448,8 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="rounded-lg">
-                      <SelectItem value="TABUNGAN">Tabungan</SelectItem>
-                      <SelectItem value="PENGELUARAN">Pengeluaran</SelectItem>
+                      <SelectItem value={isEn ? "SAVING" : "TABUNGAN"}>Tabungan</SelectItem>
+                      <SelectItem value={isEn ? "EXPENSE" : "PENGELUARAN"}>Pengeluaran</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
