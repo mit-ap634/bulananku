@@ -37,6 +37,7 @@ import {
 import { formatIDR, formatThousands, parseThousands } from "@/lib/calculation";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useLanguage } from "@/lib/i18n";
 import type { AllocationType, IncomeItem, IncomeType } from "@/lib/types";
 
 type Props = {
@@ -86,6 +87,8 @@ type DraftIncomeItem = {
 };
 
 export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveBatch }: Props) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [isEditingSection, setIsEditingSection] = useState(false);
   const [draftIncomes, setDraftIncomes] = useState<DraftIncomeItem[]>([]);
   const [editingItem, setEditingItem] = useState<DraftIncomeItem | null>(null);
@@ -362,7 +365,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
       <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
         <div className="flex items-center justify-between gap-4 w-full">
           <CardTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <Wallet className="size-4 text-primary" /> Pemasukan &amp; Potongan
+            <Wallet className="size-4 text-primary" /> {isEn ? "Income & Deductions" : "Pemasukan & Potongan"}
           </CardTitle>
           <div className="flex items-center gap-2 shrink-0">
             {isEditingSection ? (
@@ -417,8 +420,8 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
           <TableHeader>
             <TableRow>
               <TableHead className="w-8" />
-              <TableHead>Pemasukan</TableHead>
-              <TableHead className="text-right">Nominal</TableHead>
+              <TableHead>{isEn ? "Income" : "Pemasukan"}</TableHead>
+              <TableHead className="text-right">{isEn ? "Amount" : "Nominal"}</TableHead>
               {isEditingSection && <TableHead className="w-20" />}
             </TableRow>
           </TableHeader>
@@ -438,8 +441,8 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
           <TableHeader>
             <TableRow>
               <TableHead className="w-8" />
-              <TableHead>Potongan</TableHead>
-              <TableHead className="text-right">Nominal</TableHead>
+              <TableHead>{isEn ? "Deductions" : "Potongan"}</TableHead>
+              <TableHead className="text-right">{isEn ? "Amount" : "Nominal"}</TableHead>
               <TableHead className={isEditingSection ? "w-20" : "w-10"} />
             </TableRow>
           </TableHeader>
@@ -557,8 +560,8 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="rounded-lg">
-                    <SelectItem value="INCOME">Pemasukan</SelectItem>
-                    <SelectItem value="DEDUCTION">Potongan</SelectItem>
+                    <SelectItem value="INCOME">{isEn ? "Income" : "Pemasukan"}</SelectItem>
+                    <SelectItem value="DEDUCTION">{isEn ? "Deductions" : "Potongan"}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -662,8 +665,8 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="rounded-lg">
-                    <SelectItem value="INCOME">Pemasukan</SelectItem>
-                    <SelectItem value="DEDUCTION">Potongan</SelectItem>
+                    <SelectItem value="INCOME">{isEn ? "Income" : "Pemasukan"}</SelectItem>
+                    <SelectItem value="DEDUCTION">{isEn ? "Deductions" : "Potongan"}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { Check, Pencil, PiggyBank, Plus, ReceiptText, Trash2, X } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -77,6 +78,8 @@ type DraftAllocationItem = {
 };
 
 export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Props) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [isEditingSection, setIsEditingSection] = useState(false);
   const [draftAllocations, setDraftAllocations] = useState<DraftAllocationItem[]>([]);
   const [editingItem, setEditingItem] = useState<DraftAllocationItem | null>(null);
@@ -318,7 +321,9 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
     <Card className={isEditingSection ? "ring-2 ring-emerald-500/20 border-emerald-500/30" : ""}>
       <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
         <div className="flex items-center justify-between gap-4 w-full">
-          <CardTitle className="text-base font-bold text-foreground">Alokasi Dana</CardTitle>
+          <CardTitle className="text-base font-bold text-foreground">
+            {isEn ? "Fund Allocation" : "Alokasi Dana"}
+          </CardTitle>
           <div className="flex items-center gap-2 shrink-0">
             {isEditingSection ? (
               <>
@@ -390,7 +395,7 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                   <TableHeader>
                     <TableRow>
                       <TableHead>Item</TableHead>
-                      <TableHead className="text-right">Nominal</TableHead>
+                      <TableHead className="text-right">{isEn ? "Amount" : "Nominal"}</TableHead>
                       <TableHead className={isEditingSection ? "w-20" : "w-10"} />
                     </TableRow>
                   </TableHeader>
