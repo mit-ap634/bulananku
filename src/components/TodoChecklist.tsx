@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ListChecks, Pencil, Plus, Trash2 } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -33,6 +34,8 @@ type Props = {
 };
 
 export function TodoChecklist({ todos, onToggle, onRename, onDelete, onAdd, onSeedFromTemplates, hasActiveTemplates }: Props) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [isEditingSection, setIsEditingSection] = useState(false);
   const [editing, setEditing] = useState<MonthlyTodo | null>(null);
   const [taskName, setTaskName] = useState("");
@@ -106,7 +109,9 @@ export function TodoChecklist({ todos, onToggle, onRename, onDelete, onAdd, onSe
         <div className="flex items-center justify-between gap-4 w-full">
           <div className="flex items-center gap-2">
             <ListChecks className="size-4 text-foreground" />
-            <CardTitle className="text-base font-bold text-foreground">To-Do Awal Bulan</CardTitle>
+            <CardTitle className="text-base font-bold text-foreground">
+              {isEn ? "Monthly To-Do" : "To-Do Awal Bulan"}
+            </CardTitle>
             <span className="text-xs text-muted-foreground ml-1">
               ({doneCount}/{todos.length})
             </span>
@@ -192,9 +197,11 @@ export function TodoChecklist({ todos, onToggle, onRename, onDelete, onAdd, onSe
         {todos.length === 0 && !addingNew && (
           <div className="rounded-lg border border-dashed border-border bg-muted/40 px-4 py-5 text-center">
             <ListChecks className="mx-auto mb-2 size-7 text-muted-foreground/60" />
-            <p className="text-sm font-medium text-muted-foreground">Belum ada tugas untuk bulan ini</p>
+            <p className="text-sm font-medium text-muted-foreground">
+              {isEn ? "No tasks for this month yet" : "Belum ada tugas untuk bulan ini"}
+            </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Generate otomatis dari master template, atau tambah manual.
+              {isEn ? "Auto-generate from master template, or add manually." : "Generate otomatis dari master template, atau tambah manual."}
             </p>
             <Button
               type="button"

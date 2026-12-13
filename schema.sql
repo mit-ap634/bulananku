@@ -46,10 +46,11 @@ CREATE TABLE "InternalLoan" (
 CREATE TABLE "LoanPaymentHistory" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "loanId" TEXT NOT NULL,
+    "installmentNumber" INTEGER NOT NULL,
     "amount" REAL NOT NULL,
-    "paymentMonth" TEXT,
-    "note" TEXT,
+    "periodMonthYear" TEXT,
     "paidAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "note" TEXT,
     CONSTRAINT "LoanPaymentHistory_loanId_fkey" FOREIGN KEY ("loanId") REFERENCES "InternalLoan" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
