@@ -63,7 +63,17 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
     const idMap = new Map<string, string>();
 
     if (previous?.incomes) {
-      const mapped = previous.incomes.map((item) => {
+      const lunasLoanPrefixes = activeLoans
+        .filter((l) => l.status === "LUNAS")
+        .map((l) => `kasbon: ${l.itemName.trim().toLowerCase()}`);
+
+      const filteredPrevious = previous.incomes.filter((item) => {
+        if (item.type !== "DEDUCTION") return true;
+        const lowerTitle = item.title.trim().toLowerCase();
+        return !lunasLoanPrefixes.some((prefix) => lowerTitle.startsWith(prefix));
+      });
+
+      const mapped = filteredPrevious.map((item) => {
         const draftId = newId();
         idMap.set(item.id, draftId);
         return {
