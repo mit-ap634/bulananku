@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useFeedback } from "@/components/ui/feedback";
 import { ChevronDown, ChevronRight, HandCoins, History, Pencil, Plus, Trash2 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
@@ -207,11 +208,17 @@ export function LoanTracker({
     }
   }
 
-  function handleDelete(loan: InternalLoan) {
+  const { toast, confirm } = useFeedback();
+
+  async function handleDelete(loan: InternalLoan) {
     setActionError(null);
-    if (window.confirm(`Hapus kasbon "${loan.itemName}"?`)) {
+    const ok = await confirm({
+      title: isEn ? "Delete Loan" : "Hapus Kasbon",
+      description: isEn ? `Delete loan "${loan.itemName}"?` : `Hapus kasbon "${loan.itemName}"?`,
+    });
+    if (ok) {
       void onDeleteLoan(loan.id).catch((err: unknown) =>
-        setActionError(err instanceof Error ? err.message : "Gagal menghapus"),
+        toast(err instanceof Error ? err.message : isEn ? "Failed to delete" : "Gagal menghapus"),
       );
     }
   }

@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { Check, Pencil, PiggyBank, Plus, ReceiptText, Trash2, X } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
+import { useFeedback } from "@/components/ui/feedback";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -79,6 +80,7 @@ type DraftAllocationItem = {
 
 export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Props) {
   const { locale } = useLanguage();
+  const { toast } = useFeedback();
   const isEn = locale === "en";
   const [isEditingSection, setIsEditingSection] = useState(false);
   const [draftAllocations, setDraftAllocations] = useState<DraftAllocationItem[]>([]);
@@ -171,7 +173,7 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
       await onSaveBatch(draftAllocations);
       setIsEditingSection(false);
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Gagal menyimpan perubahan");
+      toast(err instanceof Error ? err.message : "Gagal menyimpan perubahan");
     } finally {
       setSubmitting(false);
     }
@@ -195,7 +197,7 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
     event.preventDefault();
     if (!editingItem) return;
     if (!form.title.trim()) {
-      window.alert("Judul wajib diisi");
+      toast("Judul wajib diisi");
       return;
     }
     const val = Number(form.value) || 0;

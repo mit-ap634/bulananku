@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { ArrowDownCircle, ArrowUpCircle, Check, Pencil, Plus, Trash2, Wallet, X } from "lucide-react";
+import { useFeedback } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -88,6 +89,7 @@ type DraftIncomeItem = {
 
 export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveBatch }: Props) {
   const { locale } = useLanguage();
+  const { toast } = useFeedback();
   const isEn = locale === "en";
   const [isEditingSection, setIsEditingSection] = useState(false);
   const [draftIncomes, setDraftIncomes] = useState<DraftIncomeItem[]>([]);
@@ -185,7 +187,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
       await onSaveBatch(draftIncomes);
       setIsEditingSection(false);
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Gagal menyimpan perubahan");
+      toast(err instanceof Error ? err.message : "Gagal menyimpan perubahan");
     } finally {
       setSubmitting(false);
     }
@@ -236,7 +238,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
     event.preventDefault();
     if (!editingItem) return;
     if (!form.title.trim()) {
-      window.alert("Judul wajib diisi");
+      toast("Judul wajib diisi");
       return;
     }
     const val = Number(form.value) || 0;

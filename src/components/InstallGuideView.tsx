@@ -19,6 +19,34 @@ const DEPLOY_URL =
   "https://deploy.workers.cloudflare.com/?url=https://github.com/pertamaks/bulananku";
 const REPO_URL = "https://github.com/pertamaks/bulananku";
 
+const SYNC_WORKFLOW_YML = `name: Sync Update from Bulananku
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync from upstream
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/pertamaks/bulananku.git
+          git fetch upstream main
+          git merge upstream/main --allow-unrelated-histories -X theirs --no-commit || true
+          git checkout HEAD -- wrangler.jsonc || true
+          git commit -m "chore: sync update from pertamaks/bulananku" || echo "Already up to date"
+          git push origin HEAD`;
+
 const SCHEMA_SQL = `CREATE TABLE "MonthlyPeriod" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "monthYear" TEXT NOT NULL,
@@ -96,6 +124,17 @@ export function InstallGuideView() {
   const { locale } = useLanguage();
   const isEn = locale === "en";
   const [copied, setCopied] = useState(false);
+  const [copiedSync, setCopiedSync] = useState(false);
+
+  async function handleCopySync() {
+    try {
+      await navigator.clipboard.writeText(SYNC_WORKFLOW_YML);
+      setCopiedSync(true);
+      setTimeout(() => setCopiedSync(false), 2000);
+    } catch {
+      // ignore
+    }
+  }
 
   async function handleCopySql() {
     try {
@@ -138,6 +177,11 @@ export function InstallGuideView() {
               <ExternalLink className="size-3.5" />
             </a>
           </Button>
+          <p className="w-full text-[11px] text-muted-foreground leading-relaxed pt-2 border-t border-border/60">
+            {isEn
+              ? "Privacy & Disclaimer: By installing or using Bulananku, you acknowledge that all financial data is stored exclusively in your own Cloudflare D1 database (or locally in your browser in demo mode). The developer has no access to your data and assumes no liability for financial decisions or data loss."
+              : "Privasi & Disclaimer: Dengan meng-install atau menggunakan Bulananku, Anda memahami bahwa seluruh data keuangan disimpan sepenuhnya di database Cloudflare D1 milik Anda sendiri (atau di browser Anda pada mode demo). Pengembang tidak memiliki akses ke data Anda dan tidak bertanggung jawab atas keputusan keuangan maupun kehilangan data."}
+          </p>
         </CardContent>
       </Card>
 
@@ -363,6 +407,73 @@ export function InstallGuideView() {
               </ol>
             </>
           )}
+        </CardContent>
+      </Card>
+
+      {/* Step 5: Updating the App */}
+      <Card className="md:col-span-2">
+        <CardHeader>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2">
+              <Rocket className="size-4 text-primary" />
+              <CardTitle className="text-sm font-semibold">
+                {isEn
+                  ? "Step 5 (Optional): How to Get App Updates"
+                  : "Langkah 5 (Opsional): Cara Update Aplikasi"}
+              </CardTitle>
+            </div>
+            <Button variant="outline" size="xs" onClick={handleCopySync}>
+              {copiedSync ? (
+                <>
+                  <Check className="size-3.5 text-primary" />
+                  {isEn ? "Copied!" : "Tersalin!"}
+                </>
+              ) : (
+                <>
+                  <Copy className="size-3.5" />
+                  {isEn ? "Copy Workflow" : "Salin Workflow"}
+                </>
+              )}
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3 text-xs text-muted-foreground leading-relaxed">
+          {isEn ? (
+            <>
+              <p>
+                Because Cloudflare creates a standalone repository, set up this workflow <strong className="text-foreground">once</strong> in your GitHub repo so you can pull future updates with 1 click:
+              </p>
+              <ol className="list-decimal pl-5 space-y-1.5">
+                <li>Open your cloned repository on <strong className="text-foreground">GitHub.com</strong> and go to the <strong className="text-foreground">Actions</strong> tab.</li>
+                <li>Click <strong className="text-foreground">set up a workflow yourself</strong>, paste the YAML code below, and click <strong className="text-foreground">Commit changes</strong>.</li>
+                <li>Whenever there is a new update, just open <strong className="text-foreground">Actions → Sync Update from Bulananku → Run workflow</strong>.</li>
+              </ol>
+            </>
+          ) : (
+            <>
+              <p>
+                Karena Cloudflare membuatkan repositori terpisah, pasang workflow ini <strong className="text-foreground">cukup 1 kali</strong> di GitHub kamu agar nanti bisa tarik update dengan 1 klik:
+              </p>
+              <ol className="list-decimal pl-5 space-y-1.5">
+                <li>Buka repositori milikmu di <strong className="text-foreground">GitHub.com</strong>, lalu masuk ke tab <strong className="text-foreground">Actions</strong>.</li>
+                <li>Klik <strong className="text-foreground">set up a workflow yourself</strong>, tempel (paste) kode YAML di bawah ini, lalu klik <strong className="text-foreground">Commit changes</strong>.</li>
+                <li>Kapan pun ada update baru, cukup buka <strong className="text-foreground">Actions → Sync Update from Bulananku → Run workflow</strong>.</li>
+              </ol>
+            </>
+          )}
+          <pre className="overflow-x-auto rounded-md border border-border bg-secondary/40 p-3 text-[11px] text-foreground">
+            {SYNC_WORKFLOW_YML}
+          </pre>
+          <div className="rounded-md border border-border bg-secondary/40 p-2.5 space-y-1">
+            <p className="font-medium text-foreground">
+              {isEn ? "Alternative: Fork Yourself on GitHub" : "Alternatif: Fork Sendiri di GitHub"}
+            </p>
+            <p>
+              {isEn
+                ? "If you don't need a Private repo, you can fork pertamaks/bulananku directly on GitHub and connect it to Cloudflare following the same guide above. You'll get GitHub's built-in \"Sync fork → Update branch\" button without setting up any workflow."
+                : "Jika tidak butuh repo Private, kamu bisa langsung Fork pertamaks/bulananku di GitHub lalu hubungkan ke Cloudflare mengikuti panduan di atas. Kelebihannya, kamu langsung dapat tombol bawaan \"Sync fork → Update branch\" di GitHub tanpa perlu setup workflow."}
+            </p>
+          </div>
         </CardContent>
       </Card>
       </div>
