@@ -44,6 +44,7 @@ jobs:
           git fetch upstream main
           git merge upstream/main --allow-unrelated-histories -X theirs --no-commit || true
           git checkout HEAD -- wrangler.jsonc || true
+          git checkout HEAD -- .github/workflows || true
           git commit -m "chore: sync update from pertamaks/bulananku" || echo "Already up to date"
           git push origin HEAD`;
 
