@@ -733,13 +733,15 @@ export function Dashboard() {
                     {isEn ? "Reset Demo Data" : "Reset Data Contoh"}
                   </Button>
                 )}
-                <MonthSelector
-                  periods={periods}
-                  currentMonthYear={activeMonthYear}
-                  onSelect={selectMonth}
-                  onNewPeriod={openNewPeriod}
-                  onDeletePeriod={handleDeletePeriod}
-                />
+                <div data-tour="month-selector">
+                  <MonthSelector
+                    periods={periods}
+                    currentMonthYear={activeMonthYear}
+                    onSelect={selectMonth}
+                    onNewPeriod={openNewPeriod}
+                    onDeletePeriod={handleDeletePeriod}
+                  />
+                </div>
               </div>
             </>
           ) : activeTab === "kasbon" ? (
@@ -953,25 +955,29 @@ export function Dashboard() {
 
                     <div className="grid gap-6 lg:grid-cols-3">
                       <div className="space-y-6 lg:col-span-2 min-w-0">
-                        <IncomeSection
-                          incomes={snapshot.incomes}
-                          totalNetIncome={snapshot.totalNetIncome}
-                          onToggleIsDone={toggleIncomeIsDone}
-                          onSaveBatch={saveIncomesBatch}
-                          onAdd={addIncome}
-                          onEdit={editIncome}
-                          onDelete={deleteIncome}
-                        />
-                        <AllocationTable
-                          allocations={snapshot.allocations}
-                          onToggleIsDone={toggleAllocationIsDone}
-                          onSaveBatch={saveAllocationsBatch}
-                          onAdd={addAllocation}
-                          onEdit={editAllocation}
-                          onDelete={deleteAllocation}
-                        />
+                        <div data-tour="income-section">
+                          <IncomeSection
+                            incomes={snapshot.incomes}
+                            totalNetIncome={snapshot.totalNetIncome}
+                            onToggleIsDone={toggleIncomeIsDone}
+                            onSaveBatch={saveIncomesBatch}
+                            onAdd={addIncome}
+                            onEdit={editIncome}
+                            onDelete={deleteIncome}
+                          />
+                        </div>
+                        <div data-tour="allocation-table">
+                          <AllocationTable
+                            allocations={snapshot.allocations}
+                            onToggleIsDone={toggleAllocationIsDone}
+                            onSaveBatch={saveAllocationsBatch}
+                            onAdd={addAllocation}
+                            onEdit={editAllocation}
+                            onDelete={deleteAllocation}
+                          />
+                        </div>
                       </div>
-                      <div className="space-y-6">
+                      <div className="space-y-6" data-tour="todo-checklist">
                         <TodoChecklist
                           todos={snapshot.todos}
                           onToggle={toggleTodo}

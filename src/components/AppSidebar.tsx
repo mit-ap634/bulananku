@@ -1,7 +1,8 @@
 "use client";
 
-import { Calculator, Coffee, HandCoins, LayoutDashboard, MessageSquare, Rocket, Settings, Wallet } from "lucide-react";
-import { useState } from "react";
+import { Calculator, Coffee, HandCoins, HelpCircle, LayoutDashboard, MessageSquare, Rocket, Settings, Wallet } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CoachmarkTour } from "@/components/CoachmarkTour";
 import { ContactDeveloperDialog } from "@/components/ContactDeveloperDialog";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -28,6 +29,23 @@ export function AppSidebar({
 }: Props) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const done = window.localStorage.getItem("bulananku_tour_done_v1");
+      if (!done) {
+        setTourOpen(true);
+      }
+    }
+  }, []);
+
+  function handleCloseTour() {
+    setTourOpen(false);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("bulananku_tour_done_v1", "1");
+    }
+  }
   const { locale } = useLanguage();
   const isEn = locale === "en";
 
@@ -105,6 +123,7 @@ export function AppSidebar({
             return (
               <button
                 key={item.id}
+                data-tour={`nav-${item.id}`}
                 type="button"
                 title={isCollapsed ? item.label : undefined}
                 onClick={() => onTabChange(item.id)}
@@ -143,6 +162,15 @@ export function AppSidebar({
             >
               <Coffee className="size-3.5 shrink-0" />
             </a>
+            <button
+              type="button"
+              onClick={() => setTourOpen(true)}
+              title={isEn ? "App Tour" : "Panduan Aplikasi"}
+              aria-label={isEn ? "App Tour" : "Panduan Aplikasi"}
+              className="flex size-8 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground cursor-pointer"
+            >
+              <HelpCircle className="size-3.5 shrink-0" />
+            </button>
             <LanguageToggle compact />
             <ThemeToggle compact />
           </div>
@@ -192,8 +220,37 @@ export function AppSidebar({
               )}
             </button>
           )}
-          <div className="pt-1 text-center">
-            <span className="text-[10px] font-mono text-muted-foreground/70">
+          <div className={`pt-1 flex items-center ${isCollapsed ? "flex-col gap-1" : "justify-between gap-2"}`}>
+            {!isCollapsed ? (
+              <div className="flex items-center min-w-0">
+                <img
+                  src="/pertamaks-studio-light.png"
+                  alt="Pertamaks Studio"
+                  className="h-8 w-auto object-contain dark:hidden"
+                />
+                <img
+                  src="/pertamaks-studio-dark.png"
+                  alt="Pertamaks Studio"
+                  className="h-8 w-auto object-contain hidden dark:block"
+                />
+              </div>
+            ) : (
+              <>
+                <img
+                  src="/pertamaks-icon-light.png"
+                  alt="Pertamaks Studio"
+                  title="Brought to you by Pertamaks Studio"
+                  className="size-4 object-contain dark:hidden"
+                />
+                <img
+                  src="/pertamaks-icon-dark.png"
+                  alt="Pertamaks Studio"
+                  title="Brought to you by Pertamaks Studio"
+                  className="size-4 object-contain hidden dark:block"
+                />
+              </>
+            )}
+            <span className="text-[10px] font-mono text-muted-foreground/70 shrink-0">
               v{packageJson.version}
             </span>
           </div>
@@ -222,6 +279,7 @@ export function AppSidebar({
         })}
       </nav>
       <ContactDeveloperDialog open={contactOpen} onOpenChange={setContactOpen} />
+      <CoachmarkTour open={tourOpen} onClose={handleCloseTour} />
     </>
   );
 }
