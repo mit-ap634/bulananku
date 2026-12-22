@@ -122,31 +122,29 @@ export function AppSidebar({
 
         {/* Footer / Support, Contact, Theme Toggle & Active Period Badge */}
         <div className="p-2.5 border-t border-sidebar-border space-y-2">
-          <div className="space-y-1">
+          <div className={`flex flex-wrap items-center gap-1.5 ${isCollapsed ? "flex-col" : "justify-center"}`}>
             <button
               type="button"
               onClick={() => setContactOpen(true)}
-              title={isCollapsed ? isEn ? "Contact Developer" : "Hubungi Pengembang" : undefined}
-              className={`flex w-full items-center gap-2 rounded-md border border-border bg-card text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground cursor-pointer ${isCollapsed ? "size-7 justify-center p-0 mx-auto" : "px-2.5 py-1.5"
-                }`}
+              title={isEn ? "Contact Developer" : "Hubungi Pengembang"}
+              aria-label={isEn ? "Contact Developer" : "Hubungi Pengembang"}
+              className="flex size-8 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground cursor-pointer"
             >
               <MessageSquare className="size-3.5 shrink-0" />
-              {!isCollapsed && <span>{isEn ? "Contact Developer" : "Hubungi Pengembang"}</span>}
             </button>
             <a
               href="https://ko-fi.com/pertamaks"
               target="_blank"
               rel="noopener noreferrer"
-              title={isCollapsed ? isEn ? "Support on Ko-fi" : "Traktir di Ko-fi" : undefined}
-              className={`flex w-full items-center gap-2 rounded-md border border-border bg-card text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${isCollapsed ? "size-7 justify-center p-0 mx-auto" : "px-2.5 py-1.5"
-                }`}
+              title={isEn ? "Support on Ko-fi" : "Traktir di Ko-fi"}
+              aria-label={isEn ? "Support on Ko-fi" : "Traktir di Ko-fi"}
+              className="flex size-8 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <Coffee className="size-3.5 shrink-0" />
-              {!isCollapsed && <span>{isEn ? "Support on Ko-fi" : "Traktir di Ko-fi"}</span>}
             </a>
+            <LanguageToggle compact />
+            <ThemeToggle compact />
           </div>
-          <LanguageToggle compact={isCollapsed} />
-          <ThemeToggle compact={isCollapsed} />
           {latestMonthYearName && (
             <button
               type="button"

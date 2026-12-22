@@ -16,6 +16,7 @@ import { TodoChecklist } from "@/components/TodoChecklist";
 import { TodoTemplateManager } from "@/components/TodoTemplateManager";
 import { formatIDR, formatMonthYear } from "@/lib/calculation";
 import { demoStorage, isDemoMode, resetDemoStore } from "@/lib/storage";
+import { useFeedback } from "@/components/ui/feedback";
 import type { NewPeriodPayload, PeriodSnapshot, PeriodSummary } from "@/lib/types";
 import type { InternalLoan, TodoTemplate } from "@/lib/types";
 
@@ -576,15 +577,19 @@ export function Dashboard() {
     }
   }
 
-  function handleDeletePeriod() {
+  const { toast, confirm } = useFeedback();
+
+  async function handleDeletePeriod() {
     if (!activeMonthYear) return;
-    if (
-      window.confirm(
-        `Hapus periode ${formatMonthYear(activeMonthYear)} beserta seluruh datanya (pemasukan, alokasi, todo, dan kasbon)?`,
-      )
-    ) {
+    const ok = await confirm({
+      title: isEn ? "Delete Period" : "Hapus Periode",
+      description: isEn
+        ? `Delete period ${formatMonthYear(activeMonthYear)} along with all its data (income, allocations, todos, and loans)?`
+        : `Hapus periode ${formatMonthYear(activeMonthYear)} beserta seluruh datanya (pemasukan, alokasi, todo, dan kasbon)?`,
+    });
+    if (ok) {
       void deletePeriod(activeMonthYear).catch((err: unknown) =>
-        window.alert(err instanceof Error ? err.message : "Gagal menghapus periode"),
+        toast(err instanceof Error ? err.message : isEn ? "Failed to delete period" : "Gagal menghapus periode"),
       );
     }
   }
