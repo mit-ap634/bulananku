@@ -1,0 +1,27 @@
+name: Sync Update from Bulananku
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync from upstream
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/pertamaks/bulananku.git
+          git fetch upstream main
+          git merge upstream/main --allow-unrelated-histories -X theirs --no-commit || true
+          git checkout HEAD -- wrangler.jsonc || true
+          git commit -m "chore: sync update from pertamaks/bulananku" || echo "Already up to date"
+          git push origin HEAD
