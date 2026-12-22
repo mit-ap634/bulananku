@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1787832518821,
+      "tag": "0000_organic_captain_britain",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1787919879263,
+      "tag": "0001_elite_viper",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1788339566000,
+      "tag": "0002_add_is_done_to_items",
+      "breakpoints": true
+    }
+  ]
+}

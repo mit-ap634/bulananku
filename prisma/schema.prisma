@@ -1,0 +1,96 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model MonthlyPeriod {
+  id             String            @id @default(uuid())
+  monthYear      String            @unique // Format: "YYYY-MM" (e.g., "2026-08")
+  totalNetIncome Float             @default(0)
+  incomes        IncomeItem[]
+  allocations    BudgetAllocation[]
+  todos          MonthlyTodo[]
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+}
+
+enum IncomeType {
+  INCOME
+  DEDUCTION
+}
+
+model IncomeItem {
+  id              String         @id @default(uuid())
+  periodId        String
+  period          MonthlyPeriod @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  title           String // e.g., "Gaji Mas", "Tanggungan Ortu"
+  amount          Float          @default(0) // snapshotted; computed for PERCENTAGE deductions
+  type            IncomeType     @default(INCOME)
+  // Meaningful only for DEDUCTION rows: how the deduction amount is derived.
+  // PERCENTAGE -> percentageValue × Basis A; FIXED -> amount.
+  deductionType   AllocationType @default(FIXED)
+  percentageValue Float? // e.g., 10 for 10% of Basis A
+  targetIncomeId  String? // Nullable link to specific IncomeItem id (or title/reference) if deduction belongs to a specific income item
+}
+
+enum GroupType {
+  TABUNGAN
+  PENGELUARAN
+}
+
+enum AllocationType {
+  PERCENTAGE
+  FIXED
+}
+
+model BudgetAllocation {
+  id              String         @id @default(uuid())
+  periodId        String
+  period          MonthlyPeriod  @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  title           String // e.g., "Tabungan Anak", "Listrik"
+  group           GroupType
+  allocationType  AllocationType
+  percentageValue Float? // e.g., 10 for 10%
+  allocatedAmount Float          @default(0) // Static snapshotted IDR amount
+}
+
+enum LoanStatus {
+  LUNAS
+  BELUM_LUNAS
+}
+
+// Standalone kasbon tracker: NOT attached to any monthly BudgetAllocation.
+// Tracks its own installment data; sourceName is a free label of the
+// savings bucket it was taken from (e.g., "Tabungan Rumah").
+model InternalLoan {
+  id                 String     @id @default(uuid())
+  sourceName         String // e.g., "Tabungan Rumah"
+  itemName           String // e.g., "iPhone", "Skuter"
+  totalAmount        Float
+  termMonths         Int // Total Tenure
+  paidMonths         Int        @default(0)
+  monthlyInstallment Float
+  status             LoanStatus @default(BELUM_LUNAS)
+  createdAt          DateTime   @default(now())
+}
+
+model MonthlyTodo {
+  id       String        @id @default(uuid())
+  periodId String
+  period   MonthlyPeriod @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  taskName String // e.g., "Transfer Malang", "Isi Kartu Belanja"
+  isDone   Boolean       @default(false)
+}
+
+// Master list of early-month tasks. Active templates are copied
+// automatically into every newly created MonthlyPeriod.
+model TodoTemplate {
+  id        String   @id @default(uuid())
+  taskName  String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
