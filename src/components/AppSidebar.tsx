@@ -6,6 +6,7 @@ import { ContactDeveloperDialog } from "@/components/ContactDeveloperDialog";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useLanguage } from "@/lib/i18n";
+import packageJson from "../../package.json";
 
 type Props = {
   activeTab: "dashboard" | "kasbon" | "simulation" | "settings" | "install";
@@ -133,11 +134,11 @@ export function AppSidebar({
               <MessageSquare className="size-3.5 shrink-0" />
             </button>
             <a
-              href="https://ko-fi.com/pertamaks"
+              href="https://trakteer.id/pertamaks/tip"
               target="_blank"
               rel="noopener noreferrer"
-              title={isEn ? "Support on Ko-fi" : "Traktir di Ko-fi"}
-              aria-label={isEn ? "Support on Ko-fi" : "Traktir di Ko-fi"}
+              title={isEn ? "Support on Trakteer" : "Traktir di Trakteer"}
+              aria-label={isEn ? "Support on Trakteer" : "Traktir di Trakteer"}
               className="flex size-8 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <Coffee className="size-3.5 shrink-0" />
@@ -191,6 +192,11 @@ export function AppSidebar({
               )}
             </button>
           )}
+          <div className="pt-1 text-center">
+            <span className="text-[10px] font-mono text-muted-foreground/70">
+              v{packageJson.version}
+            </span>
+          </div>
         </div>
       </aside>
 

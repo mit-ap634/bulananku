@@ -41,8 +41,8 @@ export function Dashboard() {
     const host = window.location.hostname;
     setIsDemoHost(
       host === "bulananku.pertamaks.workers.dev" ||
-        host === "localhost" ||
-        host === "127.0.0.1"
+      host === "localhost" ||
+      host === "127.0.0.1"
     );
   }, []);
   const [periods, setPeriods] = useState<PeriodSummary[]>([]);
@@ -110,7 +110,7 @@ export function Dashboard() {
 
   const loadTemplates = useCallback(() => {
     if (isDemoMode) {
-      demoStorage.getTodoTemplates().then(setTemplates).catch(() => {});
+      demoStorage.getTodoTemplates().then(setTemplates).catch(() => { });
       return;
     }
     fetch("/api/todo-template", { cache: "no-store" })
@@ -687,10 +687,10 @@ export function Dashboard() {
               <MessageSquare className="size-3.5" />
             </button>
             <a
-              href="https://ko-fi.com/pertamaks"
+              href="https://trakteer.id/pertamaks/tip"
               target="_blank"
               rel="noopener noreferrer"
-              title="Support on Ko-fi"
+              title="Support on Trakteer"
               className="flex size-7 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <Coffee className="size-3.5" />

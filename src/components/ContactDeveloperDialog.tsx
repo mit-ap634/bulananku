@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/lib/i18n";
 
 const FORMSPREE_ENDPOINT = "https://formspree.io/f/myejeopz";
-const KOFI_URL = "https://ko-fi.com/pertamaks";
+const TRAKTEER_URL = "https://trakteer.id/pertamaks/tip";
 
 type Props = {
   open: boolean;
@@ -137,6 +137,22 @@ export function ContactDeveloperDialog({ open, onOpenChange }: Props) {
             {submitting ? (isEn ? "Sending..." : "Mengirim...") : (isEn ? "Send Message" : "Kirim Pesan")}
           </Button>
         </DialogFooter>
+
+        <div className="px-6 py-2.5 border-t border-border bg-secondary/20 flex items-center justify-center gap-2">
+          <span className="text-[11px] text-muted-foreground">
+            Brought to you by
+          </span>
+          <img
+            src="/pertamaks-studio-light.png"
+            alt="Pertamaks Studio"
+            className="h-4.5 w-auto object-contain dark:hidden"
+          />
+          <img
+            src="/pertamaks-studio-dark.png"
+            alt="Pertamaks Studio"
+            className="h-4.5 w-auto object-contain hidden dark:block"
+          />
+        </div>
       </DialogContent>
     </Dialog>
   );
