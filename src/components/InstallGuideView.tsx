@@ -167,6 +167,12 @@ export function InstallGuideView() {
                   <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener noreferrer" className="underline text-foreground">dash.cloudflare.com</a>) — where your app and database run for free.
                 </li>
               </ul>
+              <div className="mt-2 rounded-md border border-border bg-secondary/40 p-2.5 space-y-1">
+                <p className="font-medium text-foreground">Important: Connect GitHub in Cloudflare First</p>
+                <p>
+                  Before clicking <strong className="text-foreground">Deploy to Cloudflare</strong>, make sure your Cloudflare account is already connected to GitHub (via <strong className="text-foreground">Workers &amp; Pages → Create → Connect to Git</strong>) so the 1-click deploy flow runs smoothly.
+                </p>
+              </div>
             </>
           ) : (
             <>
@@ -181,6 +187,12 @@ export function InstallGuideView() {
                   <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener noreferrer" className="underline text-foreground">dash.cloudflare.com</a>) — tempat aplikasi dan database berjalan gratis.
                 </li>
               </ul>
+              <div className="mt-2 rounded-md border border-border bg-secondary/40 p-2.5 space-y-1">
+                <p className="font-medium text-foreground">Penting: Hubungkan GitHub di Cloudflare Terlebih Dahulu</p>
+                <p>
+                  Sebelum klik <strong className="text-foreground">Deploy to Cloudflare</strong>, pastikan akun Cloudflare kamu sudah terhubung ke GitHub (lewat menu <strong className="text-foreground">Workers &amp; Pages → Create → Connect to Git</strong>) agar alur 1-klik deploy berjalan lancar.
+                </p>
+              </div>
             </>
           )}
         </CardContent>
@@ -200,9 +212,13 @@ export function InstallGuideView() {
           {isEn ? (
             <ol className="list-decimal pl-5 space-y-1.5">
               <li>Click the <strong className="text-foreground">Deploy to Cloudflare</strong> button above.</li>
-              <li>If prompted, <strong className="text-foreground">log in to Cloudflare</strong> and authorize access to your <strong className="text-foreground">GitHub</strong>.</li>
-              <li>Cloudflare will automatically fork the app and create an empty database for you.</li>
+              <li><strong className="text-foreground">Select your Git account</strong> (GitHub) where Cloudflare will clone the repository.</li>
+              <li>Enable <strong className="text-foreground">Private repository</strong> so your personal database configuration stays secure.</li>
+              <li>Verify the <strong className="text-foreground">Build command</strong> is set to <code className="rounded-sm bg-secondary px-1 py-0.5 text-foreground">npx opennextjs-cloudflare build</code>.</li>
+              <li>Review other required settings (such as the project name and automatic D1 database creation).</li>
               <li>Click <strong className="text-foreground">Deploy</strong> and wait 2–3 minutes until it finishes.</li>
+              <li>After deployment finishes, open the <strong className="text-foreground">Domains</strong> tab and toggle on <strong className="text-foreground">Worker URL</strong> (production) so your app gets a public URL.</li>
+              <li>You can click <strong className="text-foreground">Visit</strong> to open your site, though it will show an error because the database isn&apos;t set up yet — continue to <strong className="text-foreground">Step 2</strong> below.</li>
             </ol>
           ) : (
             <ol className="list-decimal pl-5 space-y-1.5">
@@ -210,16 +226,26 @@ export function InstallGuideView() {
                 Klik tombol <strong className="text-foreground">Deploy to Cloudflare</strong> di atas.
               </li>
               <li>
-                Jika diminta, <strong className="text-foreground">login ke Cloudflare</strong> dan
-                izinkan koneksi ke <strong className="text-foreground">GitHub</strong> kamu.
+                <strong className="text-foreground">Pilih akun Git (GitHub)</strong> kamu sebagai tempat Cloudflare menyalin repositori aplikasi.
               </li>
               <li>
-                Cloudflare akan otomatis menyalin aplikasi dan membuatkan database kosong
-                untukmu.
+                Aktifkan <strong className="text-foreground">Private repository</strong> agar konfigurasi database pribadimu tetap aman.
+              </li>
+              <li>
+                Pastikan <strong className="text-foreground">Build command</strong> terisi <code className="rounded-sm bg-secondary px-1 py-0.5 text-foreground">npx opennextjs-cloudflare build</code>.
+              </li>
+              <li>
+                Periksa pengaturan lain yang diperlukan (seperti nama project dan pembuatan database D1 otomatis).
               </li>
               <li>
                 Klik <strong className="text-foreground">Deploy</strong> dan tunggu 2–3 menit sampai
                 prosesnya selesai.
+              </li>
+              <li>
+                Setelah selesai, buka tab <strong className="text-foreground">Domains</strong> lalu aktifkan (toggle ON) <strong className="text-foreground">Worker URL</strong> (production) agar aplikasi memiliki URL publik.
+              </li>
+              <li>
+                Kamu sudah bisa klik <strong className="text-foreground">Visit</strong> untuk membuka webmu sendiri, namun akan muncul error karena database belum disiapkan — lanjut ke <strong className="text-foreground">Langkah 2</strong> di bawah.
               </li>
             </ol>
           )}

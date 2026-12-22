@@ -15,6 +15,7 @@ import { NewPeriodDialog } from "@/components/NewPeriodDialog";
 import { TodoChecklist } from "@/components/TodoChecklist";
 import { TodoTemplateManager } from "@/components/TodoTemplateManager";
 import { formatIDR, formatMonthYear } from "@/lib/calculation";
+import { demoStorage, isDemoMode, resetDemoStore } from "@/lib/storage";
 import type { NewPeriodPayload, PeriodSnapshot, PeriodSummary } from "@/lib/types";
 import type { InternalLoan, TodoTemplate } from "@/lib/types";
 
@@ -65,6 +66,23 @@ export function Dashboard() {
 
   const loadSnapshot = useCallback((monthYear: string) => {
     activeRequest.current = monthYear;
+    if (isDemoMode) {
+      demoStorage
+        .getSnapshot(monthYear)
+        .then((data) => {
+          if (activeRequest.current !== monthYear) return;
+          if (!data) throw new Error("Periode tidak ditemukan");
+          setSnapshot(data);
+          setError(null);
+          setLoading(false);
+        })
+        .catch((err: unknown) => {
+          if (activeRequest.current !== monthYear) return;
+          setError(err instanceof Error ? err.message : "Gagal memuat periode");
+          setLoading(false);
+        });
+      return;
+    }
     fetch(`/api/periods/${monthYear}`, { cache: "no-store" })
       .then((response) =>
         response.json().then((data) => ({ response, data })),
@@ -90,6 +108,10 @@ export function Dashboard() {
   }, []);
 
   const loadTemplates = useCallback(() => {
+    if (isDemoMode) {
+      demoStorage.getTodoTemplates().then(setTemplates).catch(() => {});
+      return;
+    }
     fetch("/api/todo-template", { cache: "no-store" })
       .then((response) => response.json() as Promise<TodoTemplate[]>)
       .then((data) => setTemplates(data))
@@ -101,6 +123,16 @@ export function Dashboard() {
   }, [loadTemplates]);
 
   useEffect(() => {
+    if (isDemoMode) {
+      demoStorage
+        .getPeriods()
+        .then((data) => {
+          setPeriods(data);
+          if (data.length === 0) setLoading(false);
+        })
+        .catch(() => setError("Gagal memuat daftar periode"));
+      return;
+    }
     fetch("/api/periods", { cache: "no-store" })
       .then((response) => response.json() as Promise<PeriodSummary[]>)
       .then((data) => {
@@ -111,6 +143,10 @@ export function Dashboard() {
   }, []);
 
   const loadLoans = useCallback(() => {
+    if (isDemoMode) {
+      demoStorage.getLoans().then(setLoans).catch(() => setError("Gagal memuat daftar kasbon"));
+      return;
+    }
     fetch("/api/loans", { cache: "no-store" })
       .then((response) => response.json() as Promise<InternalLoan[]>)
       .then((data) => setLoans(data))
@@ -137,10 +173,15 @@ export function Dashboard() {
     // Prefill from the latest period, not necessarily the one being viewed.
     const latest = periods[0];
     if (latest && latest.monthYear !== activeMonthYear) {
-      const response = await fetch(`/api/periods/${latest.monthYear}`, {
-        cache: "no-store",
-      });
-      if (response.ok) setPrefill(await response.json());
+      if (isDemoMode) {
+        const snap = await demoStorage.getSnapshot(latest.monthYear);
+        if (snap) setPrefill(snap);
+      } else {
+        const response = await fetch(`/api/periods/${latest.monthYear}`, {
+          cache: "no-store",
+        });
+        if (response.ok) setPrefill(await response.json());
+      }
     } else {
       setPrefill(snapshot);
     }
@@ -153,6 +194,11 @@ export function Dashboard() {
   }
 
   async function addTemplate(taskName: string) {
+    if (isDemoMode) {
+      const created = await demoStorage.addTodoTemplate(taskName);
+      setTemplates((prev) => [...prev, created]);
+      return;
+    }
     const response = await fetch("/api/todo-template", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -168,6 +214,13 @@ export function Dashboard() {
   }
 
   async function renameTemplate(id: string, taskName: string) {
+    if (isDemoMode) {
+      await demoStorage.editTodoTemplate(id, taskName);
+      setTemplates((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, taskName } : t)),
+      );
+      return;
+    }
     const response = await fetch(`/api/todo-template/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -186,6 +239,13 @@ export function Dashboard() {
   }
 
   async function toggleTemplateActive(id: string, isActive: boolean) {
+    if (isDemoMode) {
+      await demoStorage.toggleTodoTemplate(id, isActive);
+      setTemplates((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, isActive } : t)),
+      );
+      return;
+    }
     const response = await fetch(`/api/todo-template/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -198,6 +258,11 @@ export function Dashboard() {
   }
 
   async function deleteTemplate(id: string) {
+    if (isDemoMode) {
+      await demoStorage.deleteTodoTemplate(id);
+      setTemplates((prev) => prev.filter((t) => t.id !== id));
+      return;
+    }
     const response = await fetch(`/api/todo-template/${id}`, {
       method: "DELETE",
     });
@@ -207,6 +272,12 @@ export function Dashboard() {
   }
 
   async function toggleTodo(id: string) {
+    if (isDemoMode) {
+      const current = snapshot?.todos.find((t) => t.id === id)?.isDone ?? false;
+      await demoStorage.toggleTodo(id, !current);
+      if (activeMonthYear) loadSnapshot(activeMonthYear);
+      return;
+    }
     await fetch("/api/todos", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -230,6 +301,11 @@ export function Dashboard() {
     termMonths: number;
     monthlyInstallment: number;
   }) {
+    if (isDemoMode) {
+      await demoStorage.addLoan(payload);
+      loadLoans();
+      return;
+    }
     const response = await fetch("/api/loans", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -243,6 +319,15 @@ export function Dashboard() {
   }
 
   async function payInstallment(id: string, options?: { amount?: number; note?: string }) {
+    if (isDemoMode) {
+      await demoStorage.payLoan(id, {
+        ...options,
+        periodMonthYear: activeMonthYear || undefined,
+      });
+      loadLoans();
+      if (activeMonthYear) loadSnapshot(activeMonthYear);
+      return;
+    }
     await fetch(`/api/loans/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -289,6 +374,11 @@ export function Dashboard() {
     targetIncomeId?: string | null;
   }) {
     if (!snapshot) return;
+    if (isDemoMode) {
+      await demoStorage.addIncome(snapshot.id, payload);
+      if (activeMonthYear) loadSnapshot(activeMonthYear);
+      return;
+    }
     const response = await fetch("/api/incomes", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -312,6 +402,11 @@ export function Dashboard() {
     fixedValue?: number;
   }) {
     if (!snapshot) return;
+    if (isDemoMode) {
+      await demoStorage.addAllocation(snapshot.id, payload);
+      if (activeMonthYear) loadSnapshot(activeMonthYear);
+      return;
+    }
     const amount = payload.allocationType === "FIXED" ? (payload.fixedValue ?? 0) : 0;
     const response = await fetch("/api/allocations", {
       method: "POST",
@@ -401,6 +496,11 @@ export function Dashboard() {
       monthlyInstallment: number;
     },
   ) {
+    if (isDemoMode) {
+      await demoStorage.editLoan(id, payload);
+      loadLoans();
+      return;
+    }
     await fetch(`/api/loans/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -410,6 +510,12 @@ export function Dashboard() {
   }
 
   async function deleteLoanPayment(loanId: string, paymentId: string) {
+    if (isDemoMode) {
+      await demoStorage.deleteLoanPayment(loanId, paymentId);
+      loadLoans();
+      if (activeMonthYear) loadSnapshot(activeMonthYear);
+      return;
+    }
     await fetch(`/api/loans/${loanId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -419,6 +525,11 @@ export function Dashboard() {
   }
 
   async function deleteLoan(id: string) {
+    if (isDemoMode) {
+      await demoStorage.deleteLoan(id);
+      loadLoans();
+      return;
+    }
     const response = await fetch(`/api/loans/${id}`, { method: "DELETE" });
     if (!response.ok) {
       const data = (await response.json()) as { error?: string };
@@ -428,6 +539,21 @@ export function Dashboard() {
   }
 
   async function deletePeriod(monthYear: string) {
+    if (isDemoMode) {
+      await demoStorage.deletePeriod(monthYear);
+      const refreshed = await demoStorage.getPeriods();
+      setPeriods(refreshed);
+      setSnapshot(null);
+      setCurrentMonthYear("");
+      if (refreshed[0]) {
+        selectMonth(refreshed[0].monthYear);
+      } else {
+        const params = new URLSearchParams(searchParams.toString());
+        params.delete("month");
+        window.history.replaceState(null, "", `?${params.toString()}`);
+      }
+      return;
+    }
     const response = await fetch(`/api/periods/${monthYear}`, {
       method: "DELETE",
     });
@@ -464,6 +590,13 @@ export function Dashboard() {
   }
 
   async function createPeriod(payload: NewPeriodPayload) {
+    if (isDemoMode) {
+      await demoStorage.createPeriod(payload);
+      const refreshed = await demoStorage.getPeriods();
+      setPeriods(refreshed);
+      selectMonth(payload.monthYear);
+      return;
+    }
     const response = await fetch("/api/periods", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -575,6 +708,26 @@ export function Dashboard() {
                 </p>
               </div>
               <div className="flex items-center gap-3">
+                {isDemoMode && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      resetDemoStore();
+                      demoStorage.getPeriods().then((data) => {
+                        setPeriods(data);
+                        if (data[0]) {
+                          setCurrentMonthYear(data[0].monthYear);
+                          loadSnapshot(data[0].monthYear);
+                        }
+                      });
+                      loadLoans();
+                      loadTemplates();
+                    }}
+                  >
+                    {isEn ? "Reset Demo Data" : "Reset Data Contoh"}
+                  </Button>
+                )}
                 <MonthSelector
                   periods={periods}
                   currentMonthYear={activeMonthYear}
