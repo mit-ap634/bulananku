@@ -95,19 +95,34 @@ export async function PUT(
     batchOperations.push(
       db.delete(incomeItem).where(eq(incomeItem.periodId, period.id)),
     );
+
+    const idMap = new Map<string, string>();
+    const normalizedIncomes = body.incomes
+      .filter((item) => item.title.trim())
+      .map((item) => {
+        const dbId = item.id || crypto.randomUUID();
+        if (item.id) {
+          idMap.set(item.id, dbId);
+        }
+        return { ...item, dbId };
+      });
+
     // Insert new/draft incomes
-    for (const item of body.incomes) {
-      if (!item.title.trim()) continue;
+    for (const item of normalizedIncomes) {
+      let targetId = item.targetIncomeId ?? null;
+      if (targetId && idMap.has(targetId)) {
+        targetId = idMap.get(targetId)!;
+      }
       batchOperations.push(
         db.insert(incomeItem).values({
-          id: item.id || crypto.randomUUID(),
+          id: item.dbId,
           periodId: period.id,
           title: item.title.trim(),
           amount: item.amount,
           type: item.type,
           deductionType: item.deductionType ?? "FIXED",
           percentageValue: item.percentageValue ?? null,
-          targetIncomeId: item.targetIncomeId ?? null,
+          targetIncomeId: targetId,
           isDone: (item as any).isDone ?? false,
         }) as any,
       );

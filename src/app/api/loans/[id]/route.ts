@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
 import { eq, desc, and } from "drizzle-orm";
 import { getDb } from "@/db";
-import { internalLoan, loanPaymentHistory } from "@/db/schema";
+import {
+  internalLoan,
+  loanPaymentHistory,
+  monthlyPeriod,
+  budgetAllocation,
+} from "@/db/schema";
 import { calculateLoanRemaining, deriveLoanStatus } from "@/lib/calculation";
+import { recomputePeriod } from "@/lib/recompute";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +65,13 @@ export async function PATCH(
       });
     }
 
+    if (body.amount !== undefined && (typeof body.amount !== "number" || body.amount <= 0)) {
+      return NextResponse.json(
+        { error: "Nominal pembayaran harus lebih dari 0" },
+        { status: 400 },
+      );
+    }
+
     const nextInstallmentNumber = (loan.paidMonths || 0) + 1;
     const paymentAmount = typeof body.amount === "number" && body.amount > 0 ? body.amount : loan.monthlyInstallment;
     const paidMonths = nextInstallmentNumber;
@@ -69,7 +82,7 @@ export async function PATCH(
     ];
     const newStatus = deriveLoanStatus({ ...loan, paidMonths, payments: simulatedPayments });
 
-    const batchOps = [
+    const batchOps: any[] = [
       db.insert(loanPaymentHistory).values({
         id: crypto.randomUUID(),
         loanId: id,
@@ -87,7 +100,33 @@ export async function PATCH(
         .where(eq(internalLoan.id, id)),
     ];
 
+    let targetPeriodId: string | null = null;
+    if (body.periodMonthYear) {
+      const targetPeriod = await db.query.monthlyPeriod.findFirst({
+        where: eq(monthlyPeriod.monthYear, body.periodMonthYear),
+      });
+      if (targetPeriod) {
+        targetPeriodId = targetPeriod.id;
+        batchOps.push(
+          db.insert(budgetAllocation).values({
+            id: crypto.randomUUID(),
+            periodId: targetPeriod.id,
+            title: `Cicilan Kasbon: ${loan.itemName}`,
+            group: "PENGELUARAN",
+            allocationType: "FIXED",
+            percentageValue: null,
+            allocatedAmount: paymentAmount,
+            isDone: true,
+          }),
+        );
+      }
+    }
+
     await db.batch(batchOps as any);
+
+    if (targetPeriodId) {
+      await recomputePeriod(db, targetPeriodId);
+    }
 
     const updated = await db.query.internalLoan.findFirst({
       where: eq(internalLoan.id, id),
@@ -127,7 +166,7 @@ export async function PATCH(
     });
 
     const paidMonths = remainingPayments.length;
-    const newStatus = deriveLoanStatus({ ...loan, paidMonths });
+    const newStatus = deriveLoanStatus({ ...loan, paidMonths, payments: remainingPayments });
 
     await db
       .update(internalLoan)
@@ -136,6 +175,22 @@ export async function PATCH(
         status: newStatus,
       })
       .where(eq(internalLoan.id, id));
+
+    if (paymentToDelete.periodMonthYear) {
+      const targetPeriod = await db.query.monthlyPeriod.findFirst({
+        where: eq(monthlyPeriod.monthYear, paymentToDelete.periodMonthYear),
+      });
+      if (targetPeriod) {
+        await db.delete(budgetAllocation).where(
+          and(
+            eq(budgetAllocation.periodId, targetPeriod.id),
+            eq(budgetAllocation.title, `Cicilan Kasbon: ${loan.itemName}`),
+            eq(budgetAllocation.allocatedAmount, paymentToDelete.amount),
+          ),
+        );
+        await recomputePeriod(db, targetPeriod.id);
+      }
+    }
 
     const updated = await db.query.internalLoan.findFirst({
       where: eq(internalLoan.id, id),
@@ -156,14 +211,15 @@ export async function PATCH(
   // ── Action: Unpay (Undo Latest) ─────────────────────────────────────────────
   if (body.action === "unpay") {
     const latestPayment = loan.payments?.[0];
-    const batchOps = [];
+    const batchOps: any[] = [];
 
     if (latestPayment) {
       batchOps.push(db.delete(loanPaymentHistory).where(eq(loanPaymentHistory.id, latestPayment.id)));
     }
 
+    const remainingPayments = (loan.payments || []).filter((p) => p.id !== latestPayment?.id);
     const paidMonths = Math.max(0, loan.paidMonths - 1);
-    const newStatus = deriveLoanStatus({ ...loan, paidMonths });
+    const newStatus = deriveLoanStatus({ ...loan, paidMonths, payments: remainingPayments });
 
     batchOps.push(
       db
@@ -175,7 +231,30 @@ export async function PATCH(
         .where(eq(internalLoan.id, id)),
     );
 
+    let targetPeriodId: string | null = null;
+    if (latestPayment?.periodMonthYear) {
+      const targetPeriod = await db.query.monthlyPeriod.findFirst({
+        where: eq(monthlyPeriod.monthYear, latestPayment.periodMonthYear),
+      });
+      if (targetPeriod) {
+        targetPeriodId = targetPeriod.id;
+        batchOps.push(
+          db.delete(budgetAllocation).where(
+            and(
+              eq(budgetAllocation.periodId, targetPeriod.id),
+              eq(budgetAllocation.title, `Cicilan Kasbon: ${loan.itemName}`),
+              eq(budgetAllocation.allocatedAmount, latestPayment.amount),
+            ),
+          ),
+        );
+      }
+    }
+
     await db.batch(batchOps as any);
+
+    if (targetPeriodId) {
+      await recomputePeriod(db, targetPeriodId);
+    }
 
     const updated = await db.query.internalLoan.findFirst({
       where: eq(internalLoan.id, id),
@@ -216,7 +295,7 @@ export async function PATCH(
         : loan.monthlyInstallment,
   };
 
-  const newStatus = deriveLoanStatus(next);
+  const newStatus = deriveLoanStatus({ ...next, payments: loan.payments });
 
   await db
     .update(internalLoan)

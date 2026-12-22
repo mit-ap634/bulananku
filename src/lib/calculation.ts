@@ -94,16 +94,18 @@ export function computeMonthlySnapshot(
         : round2(a.fixedValue ?? 0),
   });
 
-  // Tabungan: % × Basis B; Pengeluaran: % × Basis C.
+  // Tabungan: % × max(0, Basis B); Pengeluaran: % × max(0, Basis C).
+  const tabunganBase = Math.max(0, basisB);
   const finalTabungan = allocations
     .filter((a) => a.group === "TABUNGAN")
-    .map((a) => groupAmount(a, basisB));
+    .map((a) => groupAmount(a, tabunganBase));
   const basisC = round2(
     basisB - finalTabungan.reduce((sum, a) => sum + a.allocatedAmount, 0),
   );
+  const pengeluaranBase = Math.max(0, basisC);
   const finalPengeluaran = allocations
     .filter((a) => a.group === "PENGELUARAN")
-    .map((a) => groupAmount(a, basisC));
+    .map((a) => groupAmount(a, pengeluaranBase));
   const unallocated = round2(
     basisC - finalPengeluaran.reduce((sum, a) => sum + a.allocatedAmount, 0),
   );

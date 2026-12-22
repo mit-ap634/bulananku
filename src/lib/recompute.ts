@@ -42,7 +42,10 @@ export async function recomputePeriod(db: AppDb, periodId: string) {
   // db.batch() is truly atomic on Cloudflare D1 — unlike Prisma $transaction
   await db.batch([
     db.update(monthlyPeriod)
-      .set({ totalNetIncome: snapshot.basisB })
+      .set({
+        totalNetIncome: snapshot.basisB,
+        updatedAt: new Date().toISOString(),
+      })
       .where(eq(monthlyPeriod.id, periodId)),
     ...snapshot.incomes.map((i) =>
       db.update(incomeItem)

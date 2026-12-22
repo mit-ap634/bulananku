@@ -35,6 +35,24 @@ export async function POST(request: Request) {
     );
   }
 
+  if (typeof body.amount !== "number" || body.amount < 0) {
+    return NextResponse.json(
+      { error: "Nominal tidak boleh negatif" },
+      { status: 400 },
+    );
+  }
+
+  if (
+    body.deductionType === "PERCENTAGE" &&
+    body.percentageValue !== undefined &&
+    (body.percentageValue < 0 || body.percentageValue > 100)
+  ) {
+    return NextResponse.json(
+      { error: "Persentase harus berada di antara 0 dan 100" },
+      { status: 400 },
+    );
+  }
+
   const db = getDb();
 
   const period = await db.query.monthlyPeriod.findFirst({

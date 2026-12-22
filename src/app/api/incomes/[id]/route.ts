@@ -35,6 +35,23 @@ export async function PATCH(
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
+  if (typeof body.amount === "number" && body.amount < 0) {
+    return NextResponse.json(
+      { error: "Nominal tidak boleh negatif" },
+      { status: 400 },
+    );
+  }
+
+  if (
+    body.percentageValue !== undefined &&
+    (body.percentageValue < 0 || body.percentageValue > 100)
+  ) {
+    return NextResponse.json(
+      { error: "Persentase harus berada di antara 0 dan 100" },
+      { status: 400 },
+    );
+  }
+
   const db = getDb();
 
   const item = await db.query.incomeItem.findFirst({

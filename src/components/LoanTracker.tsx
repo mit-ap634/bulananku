@@ -97,6 +97,10 @@ export function LoanTracker({
     monthlyInstallment: "0",
   });
   const [showLunas, setShowLunas] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [payError, setPayError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   // Suggestions strictly from active savings allocation items
   const sourceSuggestions = useMemo(() => {
@@ -109,13 +113,14 @@ export function LoanTracker({
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    setFormError(null);
     if (!form.sourceName.trim() || !form.itemName.trim()) {
-      window.alert("Sumber tabungan dan nama item wajib diisi");
+      setFormError("Sumber tabungan dan nama item wajib diisi");
       return;
     }
     const total = Number(form.totalAmount) || 0;
     if (total <= 0) {
-      window.alert("Total pinjaman harus lebih dari 0");
+      setFormError("Total pinjaman harus lebih dari 0");
       return;
     }
 
@@ -140,13 +145,14 @@ export function LoanTracker({
       setForm(EMPTY_FORM);
       setOpen(false);
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Gagal menyimpan");
+      setFormError(err instanceof Error ? err.message : "Gagal menyimpan");
     } finally {
       setSubmitting(false);
     }
   }
 
   function openEdit(loan: InternalLoan) {
+    setEditError(null);
     setEditing(loan);
     setEditForm({
       sourceName: loan.sourceName,
@@ -164,13 +170,14 @@ export function LoanTracker({
   async function handleEditSave(event: React.FormEvent) {
     event.preventDefault();
     if (!editing) return;
+    setEditError(null);
     if (!editForm.itemName.trim()) {
-      window.alert("Nama item wajib diisi");
+      setEditError("Nama item wajib diisi");
       return;
     }
     const total = Number(editForm.totalAmount) || 0;
     if (total <= 0) {
-      window.alert("Total pinjaman harus lebih dari 0");
+      setEditError("Total pinjaman harus lebih dari 0");
       return;
     }
 
@@ -194,21 +201,23 @@ export function LoanTracker({
       });
       setEditing(null);
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Gagal menyimpan");
+      setEditError(err instanceof Error ? err.message : "Gagal menyimpan");
     } finally {
       setSubmitting(false);
     }
   }
 
   function handleDelete(loan: InternalLoan) {
+    setActionError(null);
     if (window.confirm(`Hapus kasbon "${loan.itemName}"?`)) {
       void onDeleteLoan(loan.id).catch((err: unknown) =>
-        window.alert(err instanceof Error ? err.message : "Gagal menghapus"),
+        setActionError(err instanceof Error ? err.message : "Gagal menghapus"),
       );
     }
   }
 
   function openPayModal(loan: InternalLoan) {
+    setPayError(null);
     setPayingLoan(loan);
     const payments = loan.payments || [];
     const totalPaid = payments.length > 0
@@ -225,9 +234,10 @@ export function LoanTracker({
   async function handleConfirmPayment(event: React.FormEvent) {
     event.preventDefault();
     if (!payingLoan) return;
+    setPayError(null);
     const amount = Number(payAmount) || 0;
     if (amount <= 0) {
-      window.alert("Nominal pembayaran harus lebih dari 0");
+      setPayError("Nominal pembayaran harus lebih dari 0");
       return;
     }
     setSubmitting(true);
@@ -238,7 +248,7 @@ export function LoanTracker({
       });
       setPayingLoan(null);
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Gagal memproses pembayaran");
+      setPayError(err instanceof Error ? err.message : "Gagal memproses pembayaran");
     } finally {
       setSubmitting(false);
     }
@@ -459,6 +469,11 @@ export function LoanTracker({
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogContent className="sm:max-w-md rounded-lg border border-border bg-card p-0 overflow-hidden">
             <form id="add-loan-form" onSubmit={handleSubmit} noValidate className="flex flex-col flex-1">
+              {formError && (
+                <div className="mb-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                  {formError}
+                </div>
+              )}
               <DialogHeader className="p-6 pb-2 border-b border-slate-100">
                 <DialogTitle className="text-xl font-bold text-foreground">
                 {isEn ? "Add Loan" : "Tambah Kasbon"}
@@ -662,6 +677,11 @@ export function LoanTracker({
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
         <DialogContent className="sm:max-w-md rounded-lg border border-border bg-card p-0 overflow-hidden">
           <form id="edit-loan-form" onSubmit={handleEditSave} noValidate className="flex flex-col flex-1">
+            {editError && (
+              <div className="mb-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {editError}
+              </div>
+            )}
             <DialogHeader className="p-6 pb-2 border-b border-slate-100">
               <DialogTitle className="text-xl font-bold text-foreground">
                 {isEn ? "Edit Loan" : "Edit Kasbon"}
@@ -890,6 +910,11 @@ export function LoanTracker({
         <DialogContent className="sm:max-w-md rounded-lg border border-border bg-card p-0 overflow-hidden">
           {payingLoan && (
             <form onSubmit={handleConfirmPayment} noValidate className="flex flex-col flex-1">
+              {payError && (
+                <div className="mb-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                  {payError}
+                </div>
+              )}
               <DialogHeader className="p-6 pb-2 border-b border-slate-100">
                 <DialogTitle className="text-xl font-bold text-foreground">Bayar Kasbon</DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground">

@@ -33,6 +33,23 @@ export async function PATCH(
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
+  if (typeof body.fixedValue === "number" && body.fixedValue < 0) {
+    return NextResponse.json(
+      { error: "Nominal tidak boleh negatif" },
+      { status: 400 },
+    );
+  }
+
+  if (
+    body.percentageValue !== undefined &&
+    (body.percentageValue < 0 || body.percentageValue > 100)
+  ) {
+    return NextResponse.json(
+      { error: "Persentase harus berada di antara 0 dan 100" },
+      { status: 400 },
+    );
+  }
+
   const db = getDb();
 
   const allocation = await db.query.budgetAllocation.findFirst({
@@ -46,6 +63,24 @@ export async function PATCH(
   }
 
   const nextType = body.allocationType ?? allocation.allocationType;
+  const nextGroup = body.group ?? allocation.group;
+
+  if (nextType === "PERCENTAGE") {
+    const nextPct = body.percentageValue ?? allocation.percentageValue ?? 0;
+    const siblingAllocations = await db.query.budgetAllocation.findMany({
+      where: eq(budgetAllocation.periodId, allocation.periodId),
+    });
+    const otherGroupPct = siblingAllocations
+      .filter((a) => a.id !== id && a.group === nextGroup && a.allocationType === "PERCENTAGE")
+      .reduce((sum, a) => sum + (a.percentageValue ?? 0), 0);
+    if (otherGroupPct + nextPct > 100) {
+      return NextResponse.json(
+        { error: `Total persentase grup ${nextGroup} tidak boleh melebihi 100%` },
+        { status: 400 },
+      );
+    }
+  }
+
   const updateData: Partial<typeof budgetAllocation.$inferInsert> = {};
 
   if (body.title !== undefined) updateData.title = body.title;
